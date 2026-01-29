@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KLCC ECO-ANALYTICS v1.0</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen bg-slate-50 p-4 md:p-8 text-slate-900">
+
+  <header class="max-w-7xl mx-auto mb-8">
+    <h1 class="text-3xl font-black italic tracking-tighter text-slate-800">KLCC ECO-ANALYTICS v1.0</h1>
+    <p class="text-slate-500 font-medium">Sustainability Audit & Venue Metrics</p>
+  </header>
+
+  <!-- Quick Stats Grid -->
+  <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <!-- Energy -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-2 text-yellow-600">
+        <i data-lucide="zap" class="w-5 h-5"></i>
+        <span class="text-sm font-bold uppercase">Energy</span>
+      </div>
+      <div class="text-2xl font-black">1,240 <span class="text-sm font-normal text-slate-400">kWh</span></div>
+    </div>
+    <!-- Water -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-2 text-blue-600">
+        <i data-lucide="droplets" class="w-5 h-5"></i>
+        <span class="text-sm font-bold uppercase">Water</span>
+      </div>
+      <div class="text-2xl font-black">892 <span class="text-sm font-normal text-slate-400">Liters</span></div>
+    </div>
+    <!-- Recycling -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-2 text-green-600">
+        <i data-lucide="recycle" class="w-5 h-5"></i>
+        <span class="text-sm font-bold uppercase">Recycling</span>
+      </div>
+      <div class="text-2xl font-black">74 <span class="text-sm font-normal text-slate-400">% Rate</span></div>
+    </div>
+    <!-- ESG Rank -->
+    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+      <div class="flex items-center gap-3 mb-2 text-purple-600">
+        <i data-lucide="award" class="w-5 h-5"></i>
+        <span class="text-sm font-bold uppercase">ESG Rank</span>
+      </div>
+      <div class="text-2xl font-black">A+ <span class="text-sm font-normal text-slate-400">Global</span></div>
+    </div>
+  </div>
+
+  <!-- Charts Grid -->
+  <div class="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- Chart 1: Energy Mix -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold mb-4 text-slate-700">Venue Energy Consumption (Elec vs Fuel)</h3>
+      <div class="relative h-64 w-full">
+        <canvas id="energyChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 2: Transport Modes -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold mb-4 text-slate-700">Employee Transport Distribution</h3>
+      <div class="relative h-64 w-full flex justify-center">
+        <canvas id="transportChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 3: Landfill vs Recycling -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold mb-4 text-slate-700">Recycling vs Landfill (by Category)</h3>
+      <div class="relative h-64 w-full">
+        <canvas id="wasteChart"></canvas>
+      </div>
+    </div>
+
+    <!-- Chart 4: Water Trend -->
+    <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+      <h3 class="font-bold mb-4 text-slate-700">Daily Water Consumption (Liters)</h3>
+      <div class="relative h-64 w-full">
+        <canvas id="waterChart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // Initialize Icons
+    lucide.createIcons();
+
+    // Data
+    const moodData = {
+      energy: {
+        labels: ['Oct', 'Nov', 'Dec', 'Jan'],
+        electricity: [400, 300, 200, 278],
+        fuel: [240, 139, 980, 390]
+      },
+      transport: {
+        labels: ['Train/Bus', 'Cycling', 'Carpool', 'Solo Drive'],
+        values: [55, 15, 20, 10],
+        colors: ['#10b981', '#3b82f6', '#8b5cf6', '#f43f5e']
+      },
+      waste: {
+        labels: ['Paper', 'Plastic', 'Organic'],
+        recycled: [40, 30, 50],
+        landfill: [10, 25, 5]
+      },
+      water: {
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+        values: [45, 52, 48, 61, 55, 40]
+      }
+    };
+
+    // Chart 1: Energy (Stacked Bar)
+    new Chart(document.getElementById('energyChart'), {
+      type: 'bar',
+      data: {
+        labels: moodData.energy.labels,
+        datasets: [
+          {
+            label: 'Electricity',
+            data: moodData.energy.electricity,
+            backgroundColor: '#eab308',
+            borderRadius: { topLeft: 0, topRight: 0, bottomLeft: 0, bottomRight: 0 }
+          },
+          {
+            label: 'Fuel',
+            data: moodData.energy.fuel,
+            backgroundColor: '#f97316',
+            borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 }
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { stacked: true, grid: { display: false } },
+          y: { stacked: true, border: { display: false } }
+        },
+        plugins: { legend: { position: 'top' } }
+      }
+    });
+
+    // Chart 2: Transport (Pie)
+    new Chart(document.getElementById('transportChart'), {
+      type: 'pie',
+      data: {
+        labels: moodData.transport.labels,
+        datasets: [{
+          data: moodData.transport.values,
+          backgroundColor: moodData.transport.colors,
+          borderWidth: 0
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: 'bottom' }
+        }
+      }
+    });
+
+    // Chart 3: Waste (Grouped Bar)
+    new Chart(document.getElementById('wasteChart'), {
+      type: 'bar',
+      data: {
+        labels: moodData.waste.labels,
+        datasets: [
+          {
+            label: 'Recycled',
+            data: moodData.waste.recycled,
+            backgroundColor: '#10b981',
+            borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 }
+          },
+          {
+            label: 'Landfill',
+            data: moodData.waste.landfill,
+            backgroundColor: '#94a3b8',
+            borderRadius: { topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0 }
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false } },
+          y: { border: { display: false } }
+        }
+      }
+    });
+
+    // Chart 4: Water (Line)
+    new Chart(document.getElementById('waterChart'), {
+      type: 'line',
+      data: {
+        labels: moodData.water.labels,
+        datasets: [{
+          label: 'Usage',
+          data: moodData.water.values,
+          borderColor: '#3b82f6',
+          backgroundColor: '#3b82f6',
+          borderWidth: 3,
+          tension: 0.3,
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          x: { grid: { display: false } },
+          y: { border: { display: false } }
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>
